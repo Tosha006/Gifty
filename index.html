@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gifty 🎁</title>
+  <style>
+    :root {
+      --pink:#ff4081;
+      --bg:#f8f9fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --success:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px}
+    .container{max-width:880px;margin:0 auto}
+    header{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:20px}
+    header h1{margin:0;font-size:28px;color:var(--pink)}
+    header .tagline{color:var(--muted);font-size:14px}
+
+    .panel{background:var(--card);padding:16px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+    label{font-weight:600;font-size:13px;color:#111827}
+    input,select,button{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:14px}
+    input::placeholder{color:#94a3b8}
+    button{background:var(--pink);color:#fff;border:none;cursor:pointer;font-weight:600}
+    button:hover{filter:brightness(.95)}
+    .actions{display:flex;gap:10px;margin-top:6px}
+    .secondary{background:#eef2f7;color:#111827;border:1px solid #e5e7eb}
+
+    .results{margin-top:18px;display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:720px){.results{grid-template-columns:repeat(2,1fr)}}
+    .gift{background:var(--card);padding:14px;border-radius:14px;border:1px solid #eef2f7}
+    .gift h3{margin:0 0 6px 0;font-size:18px}
+    .meta{font-size:13px;color:var(--muted);margin:2px 0}
+    .badge{display:inline-block;background:#f1f5f9;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;font-size:12px;margin:2px 6px 2px 0}
+    .buy{display:inline-block;margin-top:8px;background:var(--success);color:#fff;text-decoration:none;padding:8px 10px;border-radius:10px}
+    .empty{padding:22px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎁 Gifty</h1>
+      <span class="tagline">Кімге? Қаншада? Қай жерде? Қандай мереке?</span>
+    </header>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label for="tags">Кімге арналған?</label>
+          <input id="tags" placeholder="мысалы: аға, іні, әйел, жүріп жүрген қызы" />
+        </div>
+        <div>
+          <label for="age">Жасы</label>
+          <select id="age">
+            <option value="">Барлығы</option>
+            <option value="0-5">0-5 жас</option>
+            <option value="6-12">6-12 жас</option>
+            <option value="13-18">13-18 жас</option>
+            <option value="19-30">19-30 жас</option>
+            <option value="30+">30+ жас</option>
+          </select>
+        </div>
+        <div>
+          <label for="event">Мереке түрі</label>
+          <select id="event">
+            <option value="">Барлығы</option>
+            <option>Туған күн</option>
+            <option>Үйлену тойы</option>
+            <option>Жаңа жыл</option>
+            <option>Мектеп бітіру</option>
+            <option>Жаңа қызмет</option>
+            <option>Сәбидің дүниеге келуі</option>
+            <option>Мерейтой</option>
+          </select>
+        </div>
+        <div>
+          <label for="location">Атап өту орны</label>
+          <select id="location">
+            <option value="">Барлығы</option>
+            <option>Үйде</option>
+            <option>Мейрамханада</option>
+            <option>Табиғатта</option>
+            <option>Офисте</option>
+            <option>Онлайн</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="searchBtn">Іздеу</button>
+        <button class="secondary" id="resetBtn">Тазарту</button>
+        <button class="secondary" id="surpriseBtn">Сюрприз ✨</button>
+      </div>
+    </div>
+
+    <div id="results" class="results"></div>
+  </div>
+
+  <script>
+    const gifts = [
+      // Негізгі мысалдар + толықтаулар
+      {name:"Балық аулау жинағы", link:"https://kaspi.kz", price:"15 000₸", tags:"папа аға", ages:["30+"], events:["Туған күн","Мерейтой"], locations:["Табиғатта","Үйде"]},
+      {name:"Термос Stanley", link:"https://halykmarket.kz", price:"5 000₸", tags:"папа кемпинг аға", ages:["19-30","30+"], events:["Туған күн","Жаңа жыл"], locations:["Табиғатта","Үйде"]},
+      {name:"Әдемі орамал", link:"https://wildberries.kz", price:"3 000₸", tags:"әже дәу мама", ages:["30+"], events:["Туған күн","Мерейтой"], locations:["Үйде"]},
+      {name:"Кітап 'Абай жолы'", link:"https://kaspi.kz", price:"2 500₸", tags:"әже оқу кітап дәу папа", ages:["19-30","30+"], events:["Туған күн","Жаңа жыл"], locations:["Үйде","Онлайн"]},
+      {name:"Фитнес смарт-сағат", link:"https://halykmarket.kz", price:"18 000₸", tags:"жас спорт аға іні", ages:["13-18","19-30"], events:["Туған күн","Мектеп бітіру"], locations:["Үйде","Мейрамханада"]},
+      {name:"Электронды кітап оқу құрылғысы", link:"https://kaspi.kz", price:"45 000₸", tags:"аға кітап технология", ages:["19-30","30+"], events:["Туған күн","Жаңа қызмет"], locations:["Үйде","Офисте","Онлайн"]},
+      {name:"Смарт құлаққап", link:"https://kaspi.kz", price:"25 000₸", tags:"іні музыка технология", ages:["13-18","19-30"], events:["Туған күн","Мектеп бітіру","Жаңа жыл"], locations:["Үйде","Онлайн"]},
+      {name:"Киім дүкені сертификаты", link:"https://halykmarket.kz", price:"10 000₸", tags:"сіңлі сән", ages:["13-18","19-30"], events:["Туған күн","Жаңа жыл","Мектеп бітіру"], locations:["Мейрамханада","Үйде","Онлайн"]},
+      {name:"Косметика жинағы", link:"https://wildberries.kz", price:"15 000₸", tags:"қарындас сұлулық", ages:["13-18","19-30"], events:["Туған күн","Жаңа жыл"], locations:["Үйде","Мейрамханада"]},
+      {name:"Гүл шоқтары + шоколад", link:"https://kaspi.kz", price:"8 000₸", tags:"жүріп жүрген қызы романтика", ages:["13-18","19-30"], events:["Туған күн","Жаңа жыл"], locations:["Мейрамханада","Үйде"]},
+      {name:"Классикалық сағат", link:"https://kaspi.kz", price:"20 000₸", tags:"жүріп жүрген жігіті сән", ages:["19-30","30+"], events:["Туған күн","Мерейтой"], locations:["Мейрамханада","Үйде"]},
+      {name:"Зергерлік әшекей", link:"https://halykmarket.kz", price:"50 000₸", tags:"әйел мереке", ages:["19-30","30+"], events:["Үйлену тойы","Мерейтой","Туған күн"], locations:["Мейрамханада","Үйде"]},
+      {name:"Костюм-галстук жинағы", link:"https://kaspi.kz", price:"35 000₸", tags:"күйеу бизнес", ages:["19-30","30+"], events:["Жаңа қызмет","Мерейтой"], locations:["Офисте","Мейрамханада"]},
+      {name:"Сәнді шарф", link:"https://wildberries.kz", price:"7 000₸", tags:"балдыз сән", ages:["13-18","19-30","30+"], events:["Туған күн","Жаңа жыл"], locations:["Мейрамханада","Үйде"]},
+      {name:"Ұлттық тағамдар жиынтығы", link:"https://kaspi.kz", price:"12 000₸", tags:"нағашы ас тағам", ages:["19-30","30+"], events:["Туған күн","Мерейтой","Жаңа жыл"], locations:["Үйде"]},
+      {name:"Киіз үй макеті", link:"https://halykmarket.kz", price:"18 000₸", tags:"дәу мама естелік", ages:["30+"], events:["Мерейтой","Туған күн"], locations:["Үйде"]},
+      {name:"Ескі фотолардан альбом", link:"https://kaspi.kz", price:"9 000₸", tags:"дәу папа естелік", ages:["30+"], events:["Мерейтой","Туған күн"], locations:["Үйде"]},
+      {name:"Лего жинағы", link:"https://kaspi.kz", price:"15 000₸", tags:"іні бала конструктор", ages:["6-12","13-18"], events:["Туған күн","Жаңа жыл"], locations:["Үйде"]},
+      {name:"Ойыншық машина", link:"https://kaspi.kz", price:"5 000₸", tags:"іні бала ойыншық", ages:["0-5","6-12"], events:["Туған күн","Жаңа жыл"], locations:["Үйде"]},
+      {name:"Балаға фото-сессия сертификаты", link:"https://kaspi.kz", price:"20 000₸", tags:"сіңлі қарындас бала", ages:["0-5","6-12"], events:["Сәбидің дүниеге келуі","Туған күн"], locations:["Мейрамханада","Үйде"]},
+      {name:"Офиске үстел өсімдігі", link:"https://kaspi.kz", price:"6 000₸", tags:"аға әпке әйел күйеу", ages:["19-30","30+"], events:["Жаңа қызмет"], locations:["Офисте"]}
+    ];
+
+    const $ = sel => document.querySelector(sel);
+    const results = $('#results');
+
+    function normalize(str){ return (str||'').toString().toLowerCase().trim(); }
+
+    function matchesTags(item, tagsInput){
+      if(!tagsInput) return true;
+      const tokens = tagsInput.split(',').map(t=>normalize(t)).filter(Boolean);
+      const itemTags = normalize(item.tags);
+      return tokens.some(t => itemTags.includes(t));
+    }
+
+    function matchesAge(item, age){
+      return !age || (Array.isArray(item.ages) && item.ages.includes(age));
+    }
+
+    function matchesEvent(item, event){
+      return !event || (Array.isArray(item.events) && item.events.includes(event));
+    }
+
+    function matchesLocation(item, location){
+      return !location || (Array.isArray(item.locations) && item.locations.includes(location));
+    }
+
+    function render(list){
+      if(!list.length){
+        results.innerHTML = `<div class="empty">Сыйлық табылмады 🥺  — сүзгілерді жеңілдетіп көріңіз.</div>`;
+        return;
+      }
+      results.innerHTML = list.map(g => `
+        <div class="gift">
+          <h3>${g.name}</h3>
+          <div class="meta">Бағасы: <strong>${g.price}</strong></div>
+          <div class="meta">Жас санаты: ${g.ages.join(', ')}</div>
+          <div class="meta">Мерекелер: ${g.events.join(', ')}</div>
+          <div class="meta">Орны: ${g.locations.join(', ')}</div>
+          <div class="meta">Тегтер: ${g.tags.split(' ').map(t=>`<span class='badge'>${t}</span>`).join('')}</div>
+          <a class="buy" href="${g.link}" target="_blank" rel="noopener">Сатып алу</a>
+        </div>
+      `).join('');
+    }
+
+    function findGifts(){
+      const tagsVal = normalize($('#tags').value);
+      const ageVal = $('#age').value;
+      const eventVal = $('#event').value;
+      const locationVal = $('#location').value;
+
+      const filtered = gifts.filter(g =>
+        matchesTags(g, tagsVal) &&
+        matchesAge(g, ageVal) &&
+        matchesEvent(g, eventVal) &&
+        matchesLocation(g, locationVal)
+      );
+      render(filtered);
+    }
+
+    function resetFilters(){
+      $('#tags').value = '';
+      $('#age').value = '';
+      $('#event').value = '';
+      $('#location').value = '';
+      render(gifts);
+    }
+
+    function surprise(){
+      const pool = [...gifts];
+      const count = Math.min(4, pool.length);
+      const picks = [];
+      while(picks.length < count){
+        const i = Math.floor(Math.random()*pool.length);
+        picks.push(pool.splice(i,1)[0]);
+      }
+      render(picks);
+    }
+
+    // events
+    document.getElementById('searchBtn').addEventListener('click', findGifts);
+    document.getElementById('resetBtn').addEventListener('click', resetFilters);
+    document.getElementById('surpriseBtn').addEventListener('click', surprise);
+
+    // алғашқы жүктеуде бәрін көрсетеміз
+    render(gifts);
+  </script>
+</body>
+</html>
